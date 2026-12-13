@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+> **zh**: 官网首页升级为一页式布局并新增暗色首屏预览与锚点导航；预设文件按细粒度双语分区整理并补齐 HUD 强制显示重置项与 `thread_pool_option 0`。  
+> **en**: Reorganized the landing page into a one-page flow with dark-first preview and anchor navigation; grouped preset settings/keymaps into finer bilingual sections, added HUD force resets across presets/valve/preview, and added `thread_pool_option 0` to `user/custom.cfg`.
+
+### Added
+- **content**: Add commented HUD reset convars (`cl_draw_only_deathnotices`, `cl_drawhud_force_deathnotices`, `cl_drawhud_force_radar`, `cl_drawhud_force_teamid_overhead`) across all four `srp-cfg` presets (`default`, `echo`, `visionl`, `yszh`), `valve/settings.cfg`, and `modes/preview/settings.cfg`; add `thread_pool_option 0` to `user/custom.cfg`.
+- **website**: Bundle native dark overview screenshot (`overview-dark.webp`) as the default showcase view with a dark/light preview toggle and glare-attenuated framing for light-mode captures.
+
+### Changed
+- **content**: Reorganize `settings.cfg` and `keymap.cfg` across all four `srp-cfg` presets into finer unified bilingual sections without altering any active commands or bindings.
+- **website**: Adopt a one-page landing flow (`#showcase`, `#features`, `#download`, `#packages`) with scroll-spy anchor navigation in the header/footer while keeping `/console` and `/download` intact, and tighten landing/download copy.
+
 ## [3.5.0] - 2026-11-25
 
 > **zh**: 官网与指令中心重构为统一现代暗色 UI 并集成 Pagefind 全文检索；内容包移除 VERSION.txt 改为 SHA-256 与更新日期校验；Cloudflare Worker 新增 /releases/* 流式反代；精简 CLI、扁平化 core 并统一 tests/ 与 CI/CD 工作流。  
