@@ -25,9 +25,11 @@ export function Footer() {
             <div className="space-y-2">
               <div className="font-semibold uppercase tracking-wider text-muted">{t.footer.siteHeading}</div>
               <ul className="space-y-1.5 text-dim">
-                <li><Link prefetch="intent" to="/" className="transition hover:text-ink">{t.nav.home}</Link></li>
+                <li><Link prefetch="intent" to="/#showcase" className="transition hover:text-ink">{t.nav.showcase}</Link></li>
+                <li><Link prefetch="intent" to="/#features" className="transition hover:text-ink">{t.nav.features}</Link></li>
+                <li><Link prefetch="intent" to="/#download" className="transition hover:text-ink">{t.nav.download}</Link></li>
+                <li><Link prefetch="intent" to="/#packages" className="transition hover:text-ink">{t.nav.packages}</Link></li>
                 <li><Link prefetch="intent" to="/console" className="transition hover:text-ink">{t.nav.console}</Link></li>
-                <li><Link prefetch="intent" to="/download" className="transition hover:text-ink">{t.nav.download}</Link></li>
                 <li><Link prefetch="intent" to="/console/changes" className="transition hover:text-ink">{t.footer.changes}</Link></li>
               </ul>
             </div>

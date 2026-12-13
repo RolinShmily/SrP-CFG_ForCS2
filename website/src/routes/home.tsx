@@ -1,9 +1,23 @@
-import { ArrowDownToLine, ArrowRight, Boxes, FolderTree, Layers, Package, Search, ShieldCheck, SquareTerminal, Terminal } from "lucide-react";
+import {
+  ArrowDownToLine,
+  ArrowRight,
+  Boxes,
+  FolderTree,
+  Layers,
+  Moon,
+  Package,
+  Search,
+  ShieldCheck,
+  SquareTerminal,
+  Sun,
+  Terminal,
+} from "lucide-react";
 import { useState } from "react";
 import type { MetaFunction } from "react-router";
 import { Link, useLoaderData } from "react-router";
 
 import { openCommandPalette } from "@/components/command-palette";
+import { DownloadSections } from "@/components/download-sections";
 import { useI18n } from "@/context/i18n-context";
 import { getCategories, getIndex } from "@/lib/console/catalog.server";
 import { categoryPath } from "@/lib/console/paths";
@@ -40,9 +54,14 @@ export default function HomeRoute() {
   const data = useLoaderData<typeof loader>();
   const { locale, t } = useI18n();
   const [slideIndex, setSlideIndex] = useState(0);
+  const [preferDarkPreview, setPreferDarkPreview] = useState(true);
 
   const slides = t.home.slides;
   const activeSlide = slides[slideIndex] ?? slides[0];
+  const hasDarkAsset = Boolean(activeSlide.darkImage);
+  const isShowingDark = hasDarkAsset && preferDarkPreview;
+  const previewSrc = isShowingDark && activeSlide.darkImage ? activeSlide.darkImage : activeSlide.image;
+
   const serviceIcons = {
     desktop: ShieldCheck,
     packages: Package,
@@ -50,8 +69,8 @@ export default function HomeRoute() {
   } as const;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-20 pt-12 sm:px-6 sm:pt-16">
-      {/* 1. Hero: Clear identity + primary Download CTA + secondary Console CTA + instant search */}
+    <div id="top" className="mx-auto max-w-6xl px-4 pb-20 pt-12 sm:px-6 sm:pt-16">
+      {/* 1. Hero */}
       <section className="mx-auto max-w-3xl text-center">
         <div className="inline-flex items-center gap-2 rounded-full border border-cs-orange/25 bg-cs-orange/10 px-3.5 py-1 text-xs font-medium text-amber-300">
           <span className="h-1.5 w-1.5 rounded-full bg-cs-orange" aria-hidden="true" />
@@ -66,16 +85,14 @@ export default function HomeRoute() {
           {t.home.subtitle}
         </p>
 
-        {/* Primary / Secondary CTAs */}
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            to="/download"
-            prefetch="intent"
+          <a
+            href="#download"
             className="inline-flex h-11 items-center gap-2 rounded-xl bg-cs-orange px-5 text-sm font-semibold text-black shadow-lg shadow-amber-500/15 transition hover:bg-amber-400"
           >
             <ArrowDownToLine size={16} aria-hidden="true" />
             {t.home.primaryCta}
-          </Link>
+          </a>
 
           <Link
             to="/console"
@@ -106,10 +123,9 @@ export default function HomeRoute() {
         </div>
       </section>
 
-      {/* 2. Clean Desktop Workbench Preview Frame */}
-      <section className="mt-12 sm:mt-16" aria-label={t.home.showcaseCaption}>
+      {/* 2. Desktop Workbench Preview (dark-first + glare-attenuated mat for light captures) */}
+      <section id="showcase" className="mt-12 scroll-mt-20 sm:mt-16" aria-label={t.home.showcaseCaption}>
         <div className="overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-2xl shadow-black/60">
-          {/* Window toolbar + clean view switcher */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-canvas/80 px-4 py-3">
             <div className="flex items-center gap-2 text-xs text-dim">
               <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
@@ -118,70 +134,104 @@ export default function HomeRoute() {
               <span className="ml-2 font-mono text-[11px] text-muted">{t.home.showcaseCaption}</span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1" role="tablist">
-              {slides.map((slide, idx) => {
-                const active = idx === slideIndex;
-                return (
-                  <button
-                    key={slide.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setSlideIndex(idx)}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
-                      active
-                        ? "bg-cs-orange/15 text-cs-orange ring-1 ring-inset ring-cs-orange/30"
-                        : "text-dim hover:bg-white/[0.05] hover:text-ink"
-                    }`}
-                  >
-                    {slide.label}
-                  </button>
-                );
-              })}
+            <div className="flex flex-wrap items-center gap-2">
+              {hasDarkAsset && (
+                <button
+                  type="button"
+                  onClick={() => setPreferDarkPreview((prev) => !prev)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2 py-1 text-[11px] font-medium text-dim transition hover:border-line-strong hover:text-ink"
+                  aria-label={isShowingDark ? t.home.previewLight : t.home.previewDark}
+                >
+                  {isShowingDark ? <Moon size={12} className="text-cs-orange" /> : <Sun size={12} className="text-cs-orange" />}
+                  <span>{isShowingDark ? t.home.previewDark : t.home.previewLight}</span>
+                </button>
+              )}
+
+              <div className="flex flex-wrap items-center gap-1" role="tablist">
+                {slides.map((slide, idx) => {
+                  const active = idx === slideIndex;
+                  return (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setSlideIndex(idx)}
+                      className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                        active
+                          ? "bg-cs-orange/15 text-cs-orange ring-1 ring-inset ring-cs-orange/30"
+                          : "text-dim hover:bg-white/[0.05] hover:text-ink"
+                      }`}
+                    >
+                      {slide.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
-          <div className="bg-canvas p-2 sm:p-3">
-            <img
-              src={assetPath(activeSlide.image)}
-              alt={activeSlide.label}
-              width="1160"
-              height="751"
-              className="mx-auto block w-full rounded-xl border border-line object-cover"
-            />
+          <div
+            className={`transition-colors duration-300 ${
+              isShowingDark
+                ? "bg-canvas p-2 sm:p-3"
+                : "bg-gradient-to-b from-[#171c26] to-[#11151e] p-3 sm:p-5"
+            }`}
+          >
+            <div className="relative overflow-hidden rounded-xl border border-line">
+              <img
+                src={assetPath(previewSrc)}
+                alt={activeSlide.label}
+                width="1160"
+                height="751"
+                className={`mx-auto block w-full object-cover transition duration-300 ${
+                  isShowingDark
+                    ? "brightness-100"
+                    : "brightness-[0.82] contrast-[1.04] saturate-[0.95] hover:brightness-[0.90]"
+                }`}
+              />
+              {!isShowingDark && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_0_0_1px_rgba(0,0,0,0.28)]"
+                />
+              )}
+            </div>
           </div>
 
           <div className="flex flex-col items-start justify-between gap-2 border-t border-line bg-surface px-4 py-3 text-xs text-dim sm:flex-row sm:items-center">
             <span>{activeSlide.summary}</span>
-            <Link
-              to="/download"
-              prefetch="intent"
+            <a
+              href="#download"
               className="inline-flex shrink-0 items-center gap-1 font-medium text-cs-orange transition hover:text-amber-300"
             >
               {t.home.primaryCta}
               <ArrowRight size={13} />
-            </Link>
+            </a>
           </div>
         </div>
       </section>
 
-      {/* 3. Three Core Services: Clearly explains what the site offers */}
-      <section className="mt-20">
+      {/* 3. Core Capabilities */}
+      <section id="features" className="scroll-mt-20 pt-20">
         <div className="max-w-2xl">
-          <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{t.home.servicesTitle}</h2>
-          <p className="mt-2.5 text-sm leading-relaxed text-dim sm:text-base">{t.home.servicesSubtitle}</p>
+          <p className="font-mono text-xs font-semibold tracking-wider text-cs-orange">
+            CORE CAPABILITIES
+          </p>
+          <h2 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">{t.home.servicesTitle}</h2>
+          {t.home.servicesSubtitle && (
+            <p className="mt-2.5 text-sm leading-relaxed text-dim sm:text-base">{t.home.servicesSubtitle}</p>
+          )}
         </div>
 
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {t.home.services.map((item) => {
             const Icon = serviceIcons[item.id as keyof typeof serviceIcons] ?? Layers;
-            return (
-              <Link
-                key={item.id}
-                to={item.to}
-                prefetch="intent"
-                className="group flex flex-col justify-between rounded-2xl border border-line bg-surface p-6 transition hover:border-line-strong hover:bg-card"
-              >
+            const isHash = item.to.startsWith("/#");
+            const cardClass =
+              "group flex flex-col justify-between rounded-2xl border border-line bg-surface p-6 transition hover:border-line-strong hover:bg-card";
+            const inner = (
+              <>
                 <div>
                   <div className="flex items-center justify-between">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-canvas text-cs-orange">
@@ -199,13 +249,22 @@ export default function HomeRoute() {
                   {item.action}
                   <ArrowRight size={14} aria-hidden="true" />
                 </div>
+              </>
+            );
+            return isHash ? (
+              <a key={item.id} href={item.to.slice(1)} className={cardClass}>
+                {inner}
+              </a>
+            ) : (
+              <Link key={item.id} to={item.to} prefetch="intent" className={cardClass}>
+                {inner}
               </Link>
             );
           })}
         </div>
       </section>
 
-      {/* 4. Console Reference Spotlight: Live stats + direct category jumps */}
+      {/* 4. Signature Console Reference Spotlight */}
       <section className="mt-20 rounded-2xl border border-line bg-surface p-6 sm:p-8">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
@@ -227,7 +286,6 @@ export default function HomeRoute() {
           </Link>
         </div>
 
-        {/* Live counts */}
         <div className="mt-6 grid grid-cols-3 gap-3">
           <Link
             to="/console/convars"
@@ -272,7 +330,6 @@ export default function HomeRoute() {
           </Link>
         </div>
 
-        {/* Category quick pills */}
         <div className="mt-5 flex flex-wrap gap-2">
           {data.categories.map((cat) => (
             <Link
@@ -288,30 +345,8 @@ export default function HomeRoute() {
         </div>
       </section>
 
-      {/* 5. Compact Bottom CTA */}
-      <section className="mt-16 flex flex-col items-start justify-between gap-5 rounded-2xl border border-cs-orange/25 bg-gradient-to-r from-cs-orange/10 via-surface to-surface p-6 sm:flex-row sm:items-center sm:p-8">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight text-ink">{t.home.bannerTitle}</h2>
-          <p className="mt-1 text-sm text-dim">{t.home.bannerDesc}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Link
-            to="/download"
-            prefetch="intent"
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-cs-orange px-4 text-sm font-semibold text-black transition hover:bg-amber-400"
-          >
-            <ArrowDownToLine size={15} />
-            {t.home.primaryCta}
-          </Link>
-          <Link
-            to="/console"
-            prefetch="intent"
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-line-strong bg-canvas px-4 text-sm font-medium text-ink transition hover:border-white/25"
-          >
-            {t.home.secondaryCta}
-          </Link>
-        </div>
-      </section>
+      {/* 5 & 6. One-page Download Center (#download) & Standalone Packages (#packages) */}
+      <DownloadSections />
     </div>
   );
 }

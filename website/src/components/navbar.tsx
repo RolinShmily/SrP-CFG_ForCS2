@@ -1,4 +1,4 @@
-import { ArrowDownToLine, Globe2, Menu, Search, SquareTerminal, X } from "lucide-react";
+import { ArrowDownToLine, Globe2, Menu, Package, Search, SquareTerminal, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 
@@ -14,24 +14,61 @@ function GithubMark() {
   );
 }
 
+const SECTION_IDS = ["showcase", "features", "download", "packages"] as const;
+
 export function Navbar() {
   const { locale, toggleLocale, t } = useI18n();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>("");
+
+  const isHome = location.pathname === "/";
+  const isConsole = location.pathname.startsWith("/console");
+  const isDownloadPage = location.pathname.startsWith("/download");
 
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname, location.hash]);
 
-  const isHome = location.pathname === "/";
-  const isConsole = location.pathname.startsWith("/console");
-  const isDownload = location.pathname.startsWith("/download");
+  useEffect(() => {
+    if (!isHome) {
+      setActiveSection("");
+      return;
+    }
 
-  const navItems = [
-    { to: "/", label: t.nav.home, active: isHome },
-    { to: "/console", label: t.nav.console, active: isConsole, icon: SquareTerminal },
-    { to: "/download", label: t.nav.download, active: isDownload, icon: ArrowDownToLine },
+    const elements = SECTION_IDS.map((id) => document.getElementById(id)).filter(
+      (el): el is HTMLElement => Boolean(el),
+    );
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]?.target.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: "-20% 0px -65% 0px", threshold: 0 },
+    );
+
+    for (const el of elements) observer.observe(el);
+    return () => observer.disconnect();
+  }, [isHome]);
+
+  const sectionItems = [
+    { id: "showcase", to: "/#showcase", label: t.nav.showcase },
+    { id: "features", to: "/#features", label: t.nav.features },
+    { id: "download", to: "/#download", label: t.nav.download, icon: ArrowDownToLine },
+    { id: "packages", to: "/#packages", label: t.nav.packages, icon: Package },
   ];
+
+  function isSectionActive(id: string) {
+    if (isDownloadPage && id === "download") return true;
+    if (!isHome) return false;
+    return activeSection === id || (!activeSection && location.hash === `#${id}`);
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-xl">
@@ -43,42 +80,79 @@ export function Navbar() {
       </a>
 
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        {/* Brand + primary links */}
+        {/* Brand + One-page anchors + Console hub */}
         <div className="flex min-w-0 items-center gap-5">
-          <Link
-            to="/"
-            prefetch="intent"
-            className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-sm font-semibold tracking-tight text-ink"
-          >
-            <img
-              src={assetPath("/app/icon.webp")}
-              alt=""
-              width="28"
-              height="28"
-              className="shrink-0 rounded-lg"
-            />
-            <span>
-              SrP-CFG<span className="text-cs-orange">.</span>
-            </span>
-          </Link>
+          {isHome ? (
+            <a
+              href="#top"
+              className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-sm font-semibold tracking-tight text-ink"
+            >
+              <img
+                src={assetPath("/app/icon.webp")}
+                alt=""
+                width="28"
+                height="28"
+                className="shrink-0 rounded-lg"
+              />
+              <span>
+                SrP-CFG<span className="text-cs-orange">.</span>
+              </span>
+            </a>
+          ) : (
+            <Link
+              to="/"
+              prefetch="intent"
+              className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-sm font-semibold tracking-tight text-ink"
+            >
+              <img
+                src={assetPath("/app/icon.webp")}
+                alt=""
+                width="28"
+                height="28"
+                className="shrink-0 rounded-lg"
+              />
+              <span>
+                SrP-CFG<span className="text-cs-orange">.</span>
+              </span>
+            </Link>
+          )}
 
           <nav className="hidden items-center gap-1 md:flex" aria-label={t.nav.product}>
-            {navItems.map(({ to, label, active, icon: Icon }) => (
-              <Link
-                key={to}
-                to={to}
-                prefetch="intent"
-                aria-current={active ? "page" : undefined}
-                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-                  active
-                    ? "bg-white/[0.08] text-ink"
-                    : "text-dim hover:bg-white/[0.04] hover:text-ink"
-                }`}
-              >
-                {Icon && <Icon size={14} className={active ? "text-cs-orange" : "text-muted"} aria-hidden="true" />}
-                {label}
-              </Link>
-            ))}
+            {sectionItems.map(({ id, to, label, icon: Icon }) => {
+              const active = isSectionActive(id);
+              const className = `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium transition ${
+                active
+                  ? "bg-white/[0.08] text-ink"
+                  : "text-dim hover:bg-white/[0.04] hover:text-ink"
+              }`;
+              return isHome ? (
+                <a key={id} href={`#${id}`} className={className}>
+                  {Icon && <Icon size={14} className={active ? "text-cs-orange" : "text-muted"} aria-hidden="true" />}
+                  {label}
+                </a>
+              ) : (
+                <Link key={id} to={to} prefetch="intent" className={className}>
+                  {Icon && <Icon size={14} className={active ? "text-cs-orange" : "text-muted"} aria-hidden="true" />}
+                  {label}
+                </Link>
+              );
+            })}
+
+            <span className="mx-1.5 h-4 w-px bg-line-strong" aria-hidden="true" />
+
+            <Link
+              to="/console"
+              prefetch="intent"
+              aria-current={isConsole ? "page" : undefined}
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                isConsole
+                  ? "bg-cs-orange/15 text-cs-orange ring-1 ring-inset ring-cs-orange/35"
+                  : "text-ink/90 hover:bg-cs-orange/10 hover:text-cs-orange"
+              }`}
+            >
+              <SquareTerminal size={14} className="text-cs-orange" aria-hidden="true" />
+              {t.nav.console}
+            </Link>
           </nav>
         </div>
 
@@ -137,19 +211,38 @@ export function Navbar() {
           className="border-t border-line bg-surface px-4 py-3 md:hidden"
         >
           <div className="flex flex-col gap-1">
-            {navItems.map(({ to, label, active, icon: Icon }) => (
-              <Link
-                key={to}
-                to={to}
-                prefetch="intent"
-                className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${
-                  active ? "bg-white/[0.08] text-ink" : "text-dim hover:bg-white/[0.04] hover:text-ink"
-                }`}
-              >
-                {Icon && <Icon size={15} className={active ? "text-cs-orange" : "text-muted"} aria-hidden="true" />}
-                {label}
-              </Link>
-            ))}
+            {sectionItems.map(({ id, to, label, icon: Icon }) => {
+              const active = isSectionActive(id);
+              const className = `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${
+                active ? "bg-white/[0.08] text-ink" : "text-dim hover:bg-white/[0.04] hover:text-ink"
+              }`;
+              return isHome ? (
+                <a key={id} href={`#${id}`} onClick={() => setMobileOpen(false)} className={className}>
+                  {Icon && <Icon size={15} className={active ? "text-cs-orange" : "text-muted"} aria-hidden="true" />}
+                  {label}
+                </a>
+              ) : (
+                <Link key={id} to={to} prefetch="intent" className={className}>
+                  {Icon && <Icon size={15} className={active ? "text-cs-orange" : "text-muted"} aria-hidden="true" />}
+                  {label}
+                </Link>
+              );
+            })}
+
+            <div className="my-1.5 border-t border-line" />
+
+            <Link
+              to="/console"
+              prefetch="intent"
+              className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${
+                isConsole
+                  ? "bg-cs-orange/15 text-cs-orange"
+                  : "text-ink/90 hover:bg-cs-orange/10 hover:text-cs-orange"
+              }`}
+            >
+              <SquareTerminal size={15} className="text-cs-orange" aria-hidden="true" />
+              {t.nav.console}
+            </Link>
           </div>
         </nav>
       )}

@@ -5,11 +5,15 @@ export interface ShowcaseSlide {
   label: string;
   summary: string;
   image: string;
+  darkImage?: string;
 }
 
 export interface SiteCopy {
   nav: {
     home: string;
+    showcase: string;
+    features: string;
+    packages: string;
     console: string;
     download: string;
     product: string;
@@ -43,6 +47,8 @@ export interface SiteCopy {
     secondaryCta: string;
     searchCta: string;
     showcaseCaption: string;
+    previewDark: string;
+    previewLight: string;
     slides: ShowcaseSlide[];
     servicesTitle: string;
     servicesSubtitle: string;
