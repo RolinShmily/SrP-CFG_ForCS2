@@ -35,6 +35,11 @@
 - **Pure Native CS2 Files**: Zero DLL injection, zero memory modification, zero hooks—only native `.cfg`, `cs2_video.txt`, and KV3 map guides.
 - **Companion `/console` Reference**: Search bilingual CS2 ConVars, Commands, categories, and flags at [`cfg.srprolin.com/console`](https://cfg.srprolin.com/console/) when writing your own `custom.cfg`.
 
+## Requirements
+
+- **Desktop App**: Windows 10 / 11 (x64), Steam, and Counter-Strike 2.
+- **Standalone Packages**: Counter-Strike 2 (or Counter-Strike: Global Offensive for `srp-cfg-csgo`) without installing the desktop app.
+
 ## Usage
 
 ### 1. Download & Launch
@@ -60,7 +65,7 @@ srp_demo     / srp_demo_keys       // Enter Demo / HLAE playback mode
 annotation_load SrP-Mirage-Guide   // Load a deployed native map guide
 ```
 
-> **Without the desktop app (or for CS:GO)**: Download standalone archives (`srp-cfg`, `video`, `annotations`, `srp-cfg-csgo`) from [cfg.srprolin.com](https://cfg.srprolin.com/) or [GitHub Releases](https://github.com/RolinShmily/SrP-CFG_ForCS2/releases) and extract them to the paths listed in [`docs/reference.md`](docs/reference.md).
+> **Without the desktop app (or for CS:GO)**: Download standalone archives (`srp-cfg`, `video`, `annotations`, `srp-cfg-csgo`) from [cfg.srprolin.com](https://cfg.srprolin.com/) and extract them to the paths listed in [`docs/reference.md`](docs/reference.md).
 
 ## Documentation
 
@@ -71,7 +76,7 @@ annotation_load SrP-Mirage-Guide   // Load a deployed native map guide
 | [`docs/reference.md`](docs/reference.md) | Content catalogs, full command list, GUI diagnostic flags & network contracts |
 | [`docs/development.md`](docs/development.md) | Local build, test gates, extending `content/`, licensing & release workflows |
 
-Also see [`THIRD_PARTY_NOTICES`](THIRD_PARTY_NOTICES) and [`CHANGELOG.md`](CHANGELOG.md).
+Also see [`CONTRIBUTING.md`](CONTRIBUTING.md), [`THIRD_PARTY_NOTICES`](THIRD_PARTY_NOTICES), and [`CHANGELOG.md`](CHANGELOG.md).
 
 ## License
 

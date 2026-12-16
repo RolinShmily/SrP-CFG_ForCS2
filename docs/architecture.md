@@ -6,7 +6,7 @@ SrP-CFG 采用**内容包仓库 + C++17 核心引擎 + Qt Quick 桌面工作台*
 
 ```text
 SrP-CFG_ForCS2/
-├── content/               独立版本化的游戏内容包（srp-cfg、video、annotations、srp-cfg-csgo）
+├── content/               独立打包分发的游戏内容包（srp-cfg、video、annotations、srp-cfg-csgo）
 ├── src/
 │   ├── core/              纯 C++17 静态库 srp_core（探测、解析、暂存库、原子备份；零 Qt 依赖）
 │   └── gui/               Windows 桌面工作台（Qt 6 Quick + HuskarUI + QWindowKit）

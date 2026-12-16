@@ -26,8 +26,7 @@ website/
 │  ├─ update.py           # 抓取 + 写入上游事实
 │  ├─ translate.py        # 本地 seed / Workers AI 增量翻译
 │  ├─ validate.py         # 数据契约校验
-│  ├─ build_index.py      # 生成 public/data/console-index.json
-│  └─ test_*.py
+│  └─ build_index.py      # 生成 public/data/console-index.json（单元测试位于根 tests/console/）
 ├─ src/lib/console/types.ts  # 索引的 TypeScript 契约
 └─ public/data/console-index.json  # 构建时生成，不提交；供 /console 搜索按需加载
 ```
@@ -188,7 +187,7 @@ python3 scripts/console/translate.py --backend workers-ai --preflight
 ## 现状与边界
 
 - 数据流水线已接入 React Router 8 的 `/console` 路由；初始全量由本地会话模型生成，后续新增/变更由 Workers AI 增量维护。
-- 官网 `/` 与 `/console` 共用统一导航条和 Footer；Console 页面、详情预渲染、SEO 与 sitemap 已存在，详见 [`docs/architecture/WEBSITE.md`](../../../docs/architecture/WEBSITE.md)。
+- 官网 `/` 与 `/console` 共用统一导航条和 Footer；Console 页面、详情预渲染、SEO 与 sitemap 已存在，详见 [`docs/architecture.md`](../../../docs/architecture.md)。
 - 根目录不新增 npm 依赖或数据脚本；前端脚本在 `website/package.json`。
 - 不把上游事实和翻译合并成一个文件；不要手改 `convars.json` / `commands.json` / `translations.json` / `metadata.json`，它们由脚本生成。
 - 修改 `SYSTEM_PROMPT` 时必须 bump `PROMPT_VERSION`；全量重译需显式 `--force`。

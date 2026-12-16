@@ -35,6 +35,11 @@
 - **纯原生 CS2 文件**：零 DLL 注入、零内存修改、零挂钩，仅操作原生 `.cfg`、`cs2_video.txt` 与 KV3 地图标注。
 - **附加 `/console` 指令站**：写个人 `custom.cfg` 时可在 [`cfg.srprolin.com/console`](https://cfg.srprolin.com/console/) 按分类与标记检索中英文 ConVar / Command 说明并复制配置片段。
 
+## 运行环境
+
+- **桌面工作台**：Windows 10 / 11（x64）、Steam 与 Counter-Strike 2。
+- **独立内容包**：Counter-Strike 2（`srp-cfg-csgo` 对应 CS:GO），无需安装桌面端即可手动解压使用。
+
 ## 使用方法
 
 ### 1. 下载并启动
@@ -60,7 +65,7 @@ srp_demo     / srp_demo_keys       // 进入 Demo / HLAE 录像回放模式
 annotation_load SrP-Mirage-Guide   // 加载已部署的原生地图标注指南
 ```
 
-> **不使用桌面端（或用于 CS:GO）**：可直接从 [cfg.srprolin.com](https://cfg.srprolin.com/) 或 [GitHub Releases](https://github.com/RolinShmily/SrP-CFG_ForCS2/releases) 下载独立内容包（`srp-cfg`、`video`、`annotations`、`srp-cfg-csgo`），按 [`docs/reference.md`](docs/reference.md) 中的目标路径解压即可。
+> **不使用桌面端（或用于 CS:GO）**：可直接从 [cfg.srprolin.com](https://cfg.srprolin.com/) 下载独立内容包（`srp-cfg`、`video`、`annotations`、`srp-cfg-csgo`），按 [`docs/reference.md`](docs/reference.md) 中的目标路径解压即可。
 
 ## 文档
 
@@ -71,7 +76,7 @@ annotation_load SrP-Mirage-Guide   // 加载已部署的原生地图标注指南
 | [`docs/reference.md`](docs/reference.md) | 内容包清单协议、完整指令表、桌面端诊断参数与网络契约 |
 | [`docs/development.md`](docs/development.md) | 本地编译、测试门禁、扩展 `content/`、许可证与发布工作流 |
 
-另见 [`THIRD_PARTY_NOTICES`](THIRD_PARTY_NOTICES) 与 [`CHANGELOG.md`](CHANGELOG.md)。
+另见 [`CONTRIBUTING.md`](CONTRIBUTING.md)、[`THIRD_PARTY_NOTICES`](THIRD_PARTY_NOTICES) 与 [`CHANGELOG.md`](CHANGELOG.md)。
 
 ## 开源许可证
 

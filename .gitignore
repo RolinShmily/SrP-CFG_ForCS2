@@ -36,7 +36,6 @@ tmp/
 website/data/console/*.tmp
 
 # Developer-local agent configuration
-AGENTS.md
 CLAUDE.md
 skills-lock.json
 .agents/

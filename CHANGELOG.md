@@ -7,18 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-> **zh**: 官网首页升级为一页式布局并新增暗色首屏预览与锚点导航；预设前置应用 Valve 参数基线并优化键位与重载入口；跑图模式改进预置静止 Bot 与 F6 同向模仿锁朝向体验；补齐 HUD 强制显示重置项与 `thread_pool_option 0`。  
-> **en**: Reorganized the landing page into a one-page flow with dark-first preview and anchor navigation; prepended Valve settings baseline to presets and refined preset/reload/vote keymaps; improved Practice mode bot spawning and same-direction angle-locked mimic; added HUD force resets and `thread_pool_option 0`.
+> **zh**: 官网首页升级为一页式布局并新增暗色首屏预览与锚点导航；预设前置应用 Valve 参数基线并优化键位、投票保护与重载入口；跑图模式改进预置静止 Bot 与 F6 同向模仿锁朝向体验；补齐 HUD 强制显示重置项、`thread_pool_option 0`、根 `AGENTS.md` 维护钩子并清理文档陈旧引用。  
+> **en**: Reorganized the landing page into a one-page flow with dark-first preview and anchor navigation; prepended Valve settings baseline to presets and refined preset/reload/vote keymaps; improved Practice mode bot spawning and same-direction angle-locked mimic; added HUD force resets, `thread_pool_option 0`, root `AGENTS.md` maintenance hooks, and cleaned up stale docs.
 
 ### Added
 - **content**: Add commented HUD reset convars (`cl_draw_only_deathnotices`, `cl_drawhud_force_deathnotices`, `cl_drawhud_force_radar`, `cl_drawhud_force_teamid_overhead`) across all four `srp-cfg` presets (`default`, `echo`, `visionl`, `yszh`), `valve/settings.cfg`, and `modes/preview/settings.cfg`; add `thread_pool_option 0` to `user/custom.cfg` and `cl_input_enable_raw_keyboard false` to `valve/settings.cfg`.
 - **website**: Bundle native dark overview screenshot (`overview-dark.webp`) as the default showcase view with a dark/light preview toggle and glare-attenuated framing for light-mode captures.
+- **repo**: Add root `AGENTS.md` maintenance hook checklist and remove `AGENTS.md` from `.gitignore` so repository maintenance conventions are version-controlled.
 
 ### Changed
 - **content**: Reorganize `settings.cfg` and `keymap.cfg` across all four `srp-cfg` presets into finer unified bilingual sections; prepend `valve/settings.cfg` in all four preset `apply.cfg` files and run `unbindall` before `binddefaults` in `valve/keymap.cfg`.
-- **content**: Refine preset keymaps by binding `o` directly to `exec autoexec.cfg`, keeping `f1`/`f2` unbound for in-game voting, adding `keyhud` (`-`) while removing hardcoded knife/mode launchers from `echo`/`visionl`/`yszh`, splitting `yszh` `radio2`/`slot12` binds, and aligning CS:GO knife switch debounce in `srp-cfg-csgo/features/knife/settings.cfg`.
-- **content**: Improve `modes/practice/` bot controls by switching to `bot_quota_mode normal` before `bot_kick` to maintain 1 stationary bot (`bot_quota 1`), setting `bot_mimic_yaw_offset 0` for same-direction aiming, locking bot orientation on `F6` exit via `bot_freeze 1; bot_mimic 0`, and resetting bot quota/freeze/mimic state on `F8` (`srp_prac_bot_kick`).
+- **content**: Refine preset keymaps by binding `o` directly to `exec autoexec.cfg`, keeping `f1`/`f2` unbound for in-game voting, adding `keyhud` (`-`) while removing hardcoded knife/mode launchers from `echo`/`visionl`/`yszh`, splitting `yszh` `radio2`/`slot12` binds, and aligning CS:GO knife switch debounce (`+srp_knife_switch` / `-srp_knife_switch`) in `srp-cfg-csgo/features/knife/settings.cfg`.
+- **content**: Improve `modes/practice/` bot controls by switching to `bot_quota_mode normal` and clearing `bot_quota 0` before `bot_kick` to maintain 1 stationary bot (`bot_quota 1`), initializing `bot_freeze 0` / `bot_mimic 0` / `bot_mimic_yaw_offset 0` for same-direction aiming, locking bot orientation on `F6` exit via `bot_freeze 1; bot_mimic 0`, and resetting bot quota/freeze/mimic state on `F8` (`srp_prac_bot_kick`).
 - **website**: Adopt a one-page landing flow (`#showcase`, `#features`, `#download`, `#packages`) with scroll-spy anchor navigation in the header/footer while keeping `/console` and `/download` intact, and tighten landing/download copy.
+- **docs**: Add explicit requirements sections and `CONTRIBUTING.md` links to `README.md` / `README.zh-CN.md`, fix standalone content archive download attribution, deduplicate `test.yml` entries in `docs/development.md`, refine `docs/architecture.md` content package wording, converge `website/README.md` to v3.5.0+ scope, and fix broken paths/links in `website/scripts/console/README.md`.
 
 ## [3.5.0] - 2026-11-25
 
