@@ -11,12 +11,17 @@ Item {
     function t(key) { return OverviewController.tr(key, OverviewController.currentLang); }
     function guideState(id) {
         for (let guide of AnnotationsController.guides) if (guide.id === id) return guide;
-        return {id:id,name:id,installed:false,matches:false,command:""};
+        return {id:id,name:id,directory:"",installed:false,matches:false,command:""};
     }
     function selectMap(id, checked) {
         let next = selection.filter(x => x !== id);
         if (checked) next.push(id);
         selection = next;
+    }
+    onVisibleChanged: {
+        if (visible) {
+            AnnotationsController.refresh();
+        }
     }
     Connections { target: AnnotationsController; function onActionCompleted() { page.selection = []; } }
     RowLayout {
@@ -54,9 +59,55 @@ Item {
                         anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
                         anchors.margins: 16
                         spacing: 12
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            visible: OverviewController.annotationsPath.length > 0
+                            spacing: 4
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 8
+                                Text {
+                                    font.family: MetaTheme.fontFamily
+                                    text: page.t("annotations.target_dir")
+                                    font.pixelSize: 11
+                                    font.bold: true
+                                    color: MetaTheme.textSecondary
+                                }
+                                Item { Layout.fillWidth: true }
+                                AppButton {
+                                    objectName: "annotationsOpenDirButton"
+                                    text: page.t("annotations.open_dir")
+                                    svgIcon: AppIcons.folderOpen
+                                    sizeHint: "small"
+                                    type: HusButton.Type_Text
+                                    onClicked: OverviewController.openPath(OverviewController.annotationsPath)
+                                }
+                            }
+                            Rectangle {
+                                Layout.fillWidth: true
+                                implicitHeight: 30
+                                radius: MetaTheme.radiusMd
+                                color: MetaTheme.surfaceSoft
+                                Text {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 10
+                                    anchors.rightMargin: 10
+                                    verticalAlignment: Text.AlignVCenter
+                                    text: OverviewController.annotationsPath
+                                    font.family: "Consolas"
+                                    font.pixelSize: 11
+                                    color: MetaTheme.textSecondary
+                                    elide: Text.ElideMiddle
+                                    HoverHandler { id: targetPathHover }
+                                    HusToolTip { visible: targetPathHover.hovered; text: OverviewController.annotationsPath }
+                                }
+                            }
+                            Rectangle { Layout.fillWidth: true; Layout.topMargin: 4; height: 1; color: MetaTheme.divider }
+                        }
                         Repeater {
                             model: AnnotationsController.guideIds
                             ColumnLayout {
+                                id: guideItem
                                 required property int index
                                 required property string modelData
                                 property var guide: page.guideState(modelData)
@@ -65,35 +116,39 @@ Item {
                                 RowLayout {
                                     Layout.fillWidth: true
                                     HusCheckBox {
-                                        objectName: "guideChoice_" + parent.parent.guide.id
-                                        text: parent.parent.guide.name
+                                        objectName: "guideChoice_" + guideItem.guide.id
+                                        text: guideItem.guide.name
                                         colorText: MetaTheme.textPrimary
                                         colorIndicator: checked ? MetaTheme.starkBlack : MetaTheme.cardBg
-                                        checked: page.selection.indexOf(parent.parent.guide.id) >= 0
-                                        onClicked: page.selectMap(parent.parent.guide.id, checked)
+                                        checked: page.selection.indexOf(guideItem.guide.id) >= 0
+                                        onClicked: page.selectMap(guideItem.guide.id, checked)
                                     }
                                     Item { Layout.fillWidth: true }
                                     Text { font.family: MetaTheme.fontFamily;
-                                        text: page.t(parent.parent.guide.installed ? (parent.parent.guide.matches ? "annotations.installed" : "annotations.different") : "annotations.not_installed")
-                                        color: parent.parent.guide.installed ? MetaTheme.statusSuccess : MetaTheme.textTertiary
+                                        text: page.t(guideItem.guide.installed ? (guideItem.guide.matches ? "annotations.installed" : "annotations.different") : "annotations.not_installed")
+                                        color: guideItem.guide.installed ? MetaTheme.statusSuccess : MetaTheme.textTertiary
                                         font.pixelSize: 10
                                     }
                                 }
                                 RowLayout {
                                     Layout.fillWidth: true
+                                    spacing: 8
                                     AppButton {
                                         text: page.t("annotations.edit")
                                         svgIcon: AppIcons.pencil
                                         sizeHint: "small"
-                                        onClicked: AnnotationsController.setSelectedFileIndex(parent.parent.index)
+                                        onClicked: AnnotationsController.setSelectedFileIndex(guideItem.index)
                                     }
-                                    AppButton {
-                                        objectName: "guideCopy_" + parent.parent.guide.id
-                                        text: page.t("annotations.load")
-                                        svgIcon: AppIcons.copy
-                                        sizeHint: "small"
-                                        onClicked: HusApi.setClipboardText(parent.parent.guide.command)
-                                        HusToolTip { text: parent.parent.parent.guide.command }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: guideItem.guide.directory || ""
+                                        font.family: "Consolas"
+                                        font.pixelSize: 11
+                                        color: MetaTheme.textTertiary
+                                        elide: Text.ElideRight
+                                        verticalAlignment: Text.AlignVCenter
+                                        HoverHandler { id: guideDirHover }
+                                        HusToolTip { visible: guideDirHover.hovered && (guideItem.guide.directory || "").length > 0; text: guideItem.guide.directory || "" }
                                     }
                                 }
                                 Rectangle { Layout.fillWidth: true; height: 1; color: MetaTheme.divider }

@@ -41,6 +41,40 @@ std::string normalizeSeparators(std::string pathStr) {
     return pathStr;
 }
 
+bool hasCs2GameDataDir(const std::string& installDir) {
+    if (installDir.empty()) return false;
+    std::error_code ec;
+    return fs::is_directory(fs::u8path(installDir) / "game" / "csgo", ec);
+}
+
+std::optional<std::string> resolveCfgPathForGameDir(const std::string& installDir) {
+    const auto candidate = cs2CfgPathForInstallDir(installDir);
+    if (candidate.empty()) return std::nullopt;
+    std::error_code ec;
+    if (fs::is_directory(fs::u8path(candidate), ec)) {
+        return candidate;
+    }
+    return std::nullopt;
+}
+
+std::optional<std::string> resolveAnnotationsPathForGameDir(const std::string& installDir) {
+    if (!hasCs2GameDataDir(installDir)) return std::nullopt;
+    const auto target = cs2AnnotationsPathForInstallDir(installDir);
+    if (target.empty()) return std::nullopt;
+    std::error_code ec;
+    const fs::path targetPath = fs::u8path(target);
+    if (fs::is_directory(targetPath, ec)) {
+        return target;
+    }
+    if (fs::exists(targetPath, ec)) {
+        return std::nullopt;
+    }
+    if (fs::create_directories(targetPath, ec) || fs::is_directory(targetPath, ec)) {
+        return target;
+    }
+    return std::nullopt;
+}
+
 #if defined(_WIN32)
 std::optional<std::string> readRegistryString(HKEY rootKey, const std::wstring& subKey, const std::wstring& valueName) {
     HKEY hKey = nullptr;
@@ -162,8 +196,8 @@ std::string cs2GameDir(std::string_view library, std::optional<std::string_view>
         }
     }
     fs::path p = fs::u8path(library);
-    p = p / "steamapps" / "common" / folder;
-    return p.string();
+    p = p / "steamapps" / "common" / fs::u8path(folder);
+    return p.u8string();
 }
 
 std::string cs2CfgPathForInstallDir(const std::string& installDir) {
@@ -337,6 +371,12 @@ std::vector<std::string> readLibraryPaths(const std::string& steamRoot) {
     if (!content.empty()) {
         libraries = parseLibraryPaths(content);
     }
+    if (libraries.empty()) {
+        content = readFileToString(fs::u8path(steamRoot) / "config" / "libraryfolders.vdf");
+        if (!content.empty()) {
+            libraries = parseLibraryPaths(content);
+        }
+    }
 
     // 确保 steamRoot 本身在首位
     bool foundRoot = false;
@@ -354,6 +394,7 @@ std::vector<std::string> readLibraryPaths(const std::string& steamRoot) {
 }
 
 std::pair<Cs2InstallState, std::optional<std::string>> detectCs2InstallState(const std::vector<std::string>& libraries) {
+    std::optional<std::pair<Cs2InstallState, std::string>> fallback;
     for (const auto& lib : libraries) {
         fs::path manifestPath = fs::u8path(lib) / "steamapps" / "appmanifest_730.acf";
         std::string content = readFileToString(manifestPath);
@@ -361,18 +402,31 @@ std::pair<Cs2InstallState, std::optional<std::string>> detectCs2InstallState(con
 
         if (auto state = parseCs2ManifestState(content)) {
             std::string gamePath = cs2GameDir(lib, content);
-            return {*state, gamePath};
+            if (hasCs2GameDataDir(gamePath)) {
+                return {*state, gamePath};
+            }
+            if (!fallback) {
+                fallback = {*state, gamePath};
+            }
         }
+    }
+    if (fallback) {
+        return {fallback->first, fallback->second};
     }
     return {Cs2InstallState::NotInstalled, std::nullopt};
 }
 
-std::optional<std::string> detectCs2CfgPath(const std::vector<std::string>& libraries) {
+std::optional<std::string> detectCs2CfgPath(
+    const std::vector<std::string>& libraries,
+    const std::optional<std::string>& installDir) {
+    const std::optional<std::string> effectiveDir =
+        (installDir && !installDir->empty()) ? installDir : detectCs2InstallState(libraries).second;
+    if (effectiveDir && hasCs2GameDataDir(*effectiveDir)) {
+        return resolveCfgPathForGameDir(*effectiveDir);
+    }
     for (const auto& lib : libraries) {
-        const auto candidate = cs2CfgPathForInstallDir(cs2GameDir(lib, std::nullopt));
-        std::error_code ec;
-        if (!candidate.empty() && fs::exists(fs::u8path(candidate), ec)) {
-            return candidate;
+        if (auto resolved = resolveCfgPathForGameDir(cs2GameDir(lib, std::nullopt))) {
+            return resolved;
         }
     }
     return std::nullopt;
@@ -380,17 +434,35 @@ std::optional<std::string> detectCs2CfgPath(const std::vector<std::string>& libr
 
 std::optional<std::string> detectCs2Version(const std::vector<std::string>& libraries, const std::optional<std::string>& installDir) {
     std::string buildId;
+    std::string verifiedBuildId;
+    std::string fallbackBuildId;
     std::string patchVersion;
 
-    // 1. 尝试从 appmanifest_730.acf 获取 buildid
+    // 1. 尝试从 appmanifest_730.acf 获取 buildid（优先匹配 installDir 对应库，其次匹配实际存在 game/csgo 的库）
     for (const auto& lib : libraries) {
         fs::path manifestPath = fs::u8path(lib) / "steamapps" / "appmanifest_730.acf";
         std::string content = readFileToString(manifestPath);
         if (content.empty()) continue;
-        if (auto b = parseAcfValue(content, "buildid"); b && !b->empty()) {
-            buildId = *b;
-            break;
+        auto b = parseAcfValue(content, "buildid");
+        if (!b || b->empty()) continue;
+
+        const std::string gamePath = cs2GameDir(lib, content);
+        if (installDir && !installDir->empty()) {
+            std::error_code eqEc;
+            if (gamePath == *installDir || fs::equivalent(fs::u8path(gamePath), fs::u8path(*installDir), eqEc)) {
+                buildId = *b;
+                break;
+            }
         }
+        if (verifiedBuildId.empty() && hasCs2GameDataDir(gamePath)) {
+            verifiedBuildId = *b;
+        }
+        if (fallbackBuildId.empty()) {
+            fallbackBuildId = *b;
+        }
+    }
+    if (buildId.empty()) {
+        buildId = !verifiedBuildId.empty() ? verifiedBuildId : fallbackBuildId;
     }
 
     // 2. 尝试从 steam.inf 获取 PatchVersion
@@ -422,17 +494,17 @@ std::optional<std::string> detectCs2Version(const std::vector<std::string>& libr
     return std::nullopt;
 }
 
-std::optional<std::string> detectAnnotationsPath(const std::vector<std::string>& libraries) {
+std::optional<std::string> detectAnnotationsPath(
+    const std::vector<std::string>& libraries,
+    const std::optional<std::string>& installDir) {
+    const std::optional<std::string> effectiveDir =
+        (installDir && !installDir->empty()) ? installDir : detectCs2InstallState(libraries).second;
+    if (effectiveDir && hasCs2GameDataDir(*effectiveDir)) {
+        return resolveAnnotationsPathForGameDir(*effectiveDir);
+    }
     for (const auto& lib : libraries) {
-        const auto target = cs2AnnotationsPathForInstallDir(cs2GameDir(lib, std::nullopt));
-        if (target.empty()) continue;
-        std::error_code ec;
-        if (fs::exists(fs::u8path(target), ec)) {
-            return target;
-        }
-        // 自动创建
-        if (fs::create_directories(fs::u8path(target), ec)) {
-            return target;
+        if (auto resolved = resolveAnnotationsPathForGameDir(cs2GameDir(lib, std::nullopt))) {
+            return resolved;
         }
     }
     return std::nullopt;
@@ -536,9 +608,13 @@ std::optional<std::string> detectUserCfgPath(const std::string& steamRoot, const
     return std::nullopt;
 }
 
-DetectionResult detectAll() {
+DetectionResult detectAll(const std::optional<std::string>& steamPathOverride) {
     DetectionResult res;
-    res.steamPath = detectSteamPath();
+    if (steamPathOverride && !steamPathOverride->empty()) {
+        res.steamPath = *steamPathOverride;
+    } else {
+        res.steamPath = detectSteamPath();
+    }
     if (!res.steamPath) {
         return res;
     }
@@ -548,8 +624,8 @@ DetectionResult detectAll() {
     res.cs2InstallState = state;
     res.cs2InstallDir = installDir;
     res.cs2Version = detectCs2Version(libraries, installDir);
-    res.cs2CfgPath = detectCs2CfgPath(libraries);
-    res.annotationsPath = detectAnnotationsPath(libraries);
+    res.cs2CfgPath = detectCs2CfgPath(libraries, installDir);
+    res.annotationsPath = detectAnnotationsPath(libraries, installDir);
 
     auto users = detectSteamUsers(*res.steamPath);
     res.steamUsers = users.users;

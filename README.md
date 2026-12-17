@@ -62,8 +62,9 @@ srp_reload                         // Reload autoexec and user/custom.cfg immedi
 srp_practice / srp_practice_keys   // Enter offline practice mode (or press your bound mode key)
 srp_preview  / srp_preview_keys    // Enter skin / weapon inspect preview mode
 srp_demo     / srp_demo_keys       // Enter Demo / HLAE playback mode
-annotation_load SrP-Mirage-Guide   // Load a deployed native map guide
 ```
+
+For deployed map guides, press **ESC** in-game to open the pause menu and select the guide (in offline practice, enable **Load Map Guides** or run `srp_practice`, which sets `sv_allow_annotations_access_level 2`).
 
 > **Without the desktop app (or for CS:GO)**: Download standalone archives (`srp-cfg`, `video`, `annotations`, `srp-cfg-csgo`) from [cfg.srprolin.com](https://cfg.srprolin.com/) and extract them to the paths listed in [`docs/reference.md`](docs/reference.md).
 

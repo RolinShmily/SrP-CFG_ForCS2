@@ -5,10 +5,24 @@
 #include "core/i18n.h"
 #include "package_controller.h"
 #include <QUrl>
+#include <optional>
+#include <string>
 
 namespace srp::gui {
 
 static OverviewController* s_overviewInstance = nullptr;
+
+static QString normalizeFolderInput(const QString& path) {
+    QString clean = path.trimmed();
+    if (clean.startsWith("file://", Qt::CaseInsensitive)) {
+        clean = QUrl(clean).toLocalFile();
+    }
+    while (clean.size() > 1 && (clean.endsWith('/') || clean.endsWith('\\'))) {
+        if (clean.size() == 3 && clean[1] == ':') break;
+        clean.chop(1);
+    }
+    return clean;
+}
 
 OverviewController::OverviewController(QObject* parent)
     : QObject(parent) {
@@ -31,10 +45,17 @@ OverviewController* OverviewController::instance() {
 }
 
 void OverviewController::refresh() {
+    refreshWithSteamPath();
+}
+
+void OverviewController::refreshWithSteamPath(const QString& steamPathOverride) {
     m_isScanning = true;
     emit isScanningChanged();
 
-    auto res = srp::core::detectAll();
+    const std::optional<std::string> overridePath = steamPathOverride.isEmpty()
+        ? std::nullopt
+        : std::optional<std::string>(steamPathOverride.toStdString());
+    auto res = srp::core::detectAll(overridePath);
 
     m_steamPath = res.steamPath ? QString::fromStdString(*res.steamPath) : QString();
     m_gamePath = res.cs2InstallDir ? QString::fromStdString(*res.cs2InstallDir) : QString();
@@ -235,26 +256,18 @@ void OverviewController::openPath(const QString& path) {
 }
 
 void OverviewController::setSteamPath(const QString& path) {
-    QString clean = path;
-    if (clean.startsWith("file:///")) {
-        clean = QUrl(clean).toLocalFile();
+    const QString clean = normalizeFolderInput(path);
+    if (clean.isEmpty()) {
+        return;
     }
-    if (clean.endsWith('/') || clean.endsWith('\\')) {
-        clean.chop(1);
-    }
-    m_steamPath = clean;
-    emit detectionChanged();
-    refresh();
+    refreshWithSteamPath(clean);
     emit messageNotify(true, QString::fromStdString(srp::core::tr("feedback.steam_path_updated")) + clean);
 }
 
 void OverviewController::setGamePath(const QString& path) {
-    QString clean = path;
-    if (clean.startsWith("file:///")) {
-        clean = QUrl(clean).toLocalFile();
-    }
-    if (clean.endsWith('/') || clean.endsWith('\\')) {
-        clean.chop(1);
+    const QString clean = normalizeFolderInput(path);
+    if (clean.isEmpty()) {
+        return;
     }
     m_gamePath = clean;
     m_cfgPath = QString::fromStdString(srp::core::cs2CfgPathForInstallDir(clean.toStdString()));

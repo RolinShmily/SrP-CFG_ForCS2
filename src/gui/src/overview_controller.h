@@ -84,6 +84,7 @@ signals:
     void messageNotify(bool success, const QString& message);
 
 private:
+    void refreshWithSteamPath(const QString& steamPathOverride = QString());
     void loadConvars();
 
     QString m_steamPath;

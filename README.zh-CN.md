@@ -62,8 +62,9 @@ srp_reload                         // 立即重新加载 autoexec 与 user/custo
 srp_practice / srp_practice_keys   // 进入离线跑图练习模式（或直接按绑定的模式启动键）
 srp_preview  / srp_preview_keys    // 进入皮肤 / 武器检视预览环境
 srp_demo     / srp_demo_keys       // 进入 Demo / HLAE 录像回放模式
-annotation_load SrP-Mirage-Guide   // 加载已部署的原生地图标注指南
 ```
+
+已部署的地图标注指南请在游戏内按 **ESC** 打开暂停菜单选择加载（离线练习请启用「加载地图指南」或执行 `srp_practice` 以设置 `sv_allow_annotations_access_level 2`）。
 
 > **不使用桌面端（或用于 CS:GO）**：可直接从 [cfg.srprolin.com](https://cfg.srprolin.com/) 下载独立内容包（`srp-cfg`、`video`、`annotations`、`srp-cfg-csgo`），按 [`docs/reference.md`](docs/reference.md) 中的目标路径解压即可。
 

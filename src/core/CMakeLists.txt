@@ -49,7 +49,7 @@ endif()
 
 if(BUILD_TESTING)
     set(SRP_CORE_TESTS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../tests/core")
-    foreach(name IN ITEMS config media catalog app_update text_document)
+    foreach(name IN ITEMS config media catalog app_update text_document detection)
         if(name STREQUAL "config")
             set(source config_operations_test.cpp)
         elseif(name STREQUAL "media")
@@ -65,6 +65,7 @@ if(BUILD_TESTING)
     add_test(NAME catalog_extension COMMAND srp_catalog_tests)
     add_test(NAME app_update COMMAND srp_app_update_tests)
     add_test(NAME text_document COMMAND srp_text_document_tests)
-    set_tests_properties(config_operations media_packages catalog_extension app_update text_document
+    add_test(NAME detection COMMAND srp_detection_tests "${PROJECT_SOURCE_DIR}/../../content")
+    set_tests_properties(config_operations media_packages catalog_extension app_update text_document detection
         PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 120)
 endif()

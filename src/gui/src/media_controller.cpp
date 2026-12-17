@@ -117,6 +117,7 @@ QVariantList MediaController::guides() const {
     for (const auto& guide : m_guides) {
         const auto state = srp::core::inspectAnnotation(guide.id, directory);
         result.append(QVariantMap{{"id",QString::fromStdString(guide.id)},{"name",QString::fromStdString(guide.name)},
+            {"directory",QString::fromStdString(guide.directory)},
             {"installed",state.installed},{"matches",state.matches},{"command",QString::fromStdString("annotation_load "+guide.directory)}});
     }
     m_guidesCache = result; m_guidesDirty = false;
@@ -170,7 +171,7 @@ void MediaController::deployGuides(const QStringList& ids,bool remove) {
     const auto directory=annotationDirectory(); if(directory.isEmpty()){report(false,"feedback.invalid_cfg_dir");return;}
     std::vector<std::string> selected; for (const auto& id : ids) selected.push_back(id.toStdString());
     const auto result = srp::core::operateAnnotationGuides(selected,directory.toStdString(),remove);
-    if (!result.success) { emit stateChanged(); report(false,result.error); return; }
+    if (!result.success) { m_guidesDirty=true; emit stateChanged(); report(false,result.error); return; }
     m_guidesDirty=true;emit stateChanged();emit actionCompleted();report(true,remove ? "annotations.removed" : "annotations.deployed");
 }
 void MediaController::attachHighlighter(QQuickTextDocument* document,bool dark) { if(!document)return;delete m_highlighter.data();m_highlighter=new Cs2CfgHighlighter(document->textDocument());m_highlighter->setStructuredMode(true);m_highlighter->setDarkTheme(dark); }

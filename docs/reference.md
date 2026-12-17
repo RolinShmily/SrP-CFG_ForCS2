@@ -27,7 +27,7 @@
 | Valve 基线 | `srp_reset_valve` / `srp_reset_valve_user` / `srp_reset_valve_settings` / `srp_reset_valve_keys` | 恢复 Valve 默认基线（完整 / 重载用户层 / 仅设置 / 仅键位） |
 | 特性模块 | `srp_autoview[_keys]`、`srp_crosshair_view[_keys]`、`srp_knife[_keys]`、`srp_zeus[_keys]` | 启用对应功能特性 |
 | 会话模式 | `srp_practice[_keys]`、`srp_pwa_prac[_keys]`、`srp_preview[_keys]`、`srp_demo[_keys]`、`srp_guidemake[_keys]` | 启动对应离线/观战模式 |
-| 地图标注 | `annotation_load <GuideName>`（CS2 原生指令） | 加载已部署地图标注（如 `SrP-Mirage-Guide`） |
+| 地图标注 | 游戏内 `ESC` 暂停菜单选择指南 | 加载已部署至 `game/csgo/annotations/local/<GuideName>/<GuideName>.txt` 的原生地图标注（离线练习需启用「加载地图指南」或设置 `sv_allow_annotations_access_level 2`；CS2 上游已变更，`annotation_load` 控制台命令不再可靠） |
 
 ## 3. 桌面端诊断与启动参数
 
