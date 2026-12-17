@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.1] - 2026-12-17
+
 > **zh**: 官网首页升级为一页式布局并新增暗色首屏预览与锚点导航；预设前置应用 Valve 参数基线并优化键位、投票保护与重载入口；跑图模式改进预置静止 Bot 与 F6 同向模仿锁朝向体验；修复多 Steam 库环境下地图标注路径探测与手动路径覆盖问题，地图标注页与文档改用 ESC 暂停菜单加载指引；补齐 HUD 强制显示重置项、`thread_pool_option 0`、根 `AGENTS.md` 维护钩子并清理文档陈旧引用。  
 > **en**: Reorganized the landing page into a one-page flow with dark-first preview and anchor navigation; prepended Valve settings baseline to presets and refined preset/reload/vote keymaps; improved Practice mode bot spawning and same-direction angle-locked mimic; fixed multi-Steam-library map guide path detection and manual path override while updating the Map Guides page and docs to ESC pause-menu loading guidance; added HUD force resets, `thread_pool_option 0`, root `AGENTS.md` maintenance hooks, and cleaned up stale docs.
 
